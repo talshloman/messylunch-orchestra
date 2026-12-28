@@ -1,0 +1,785 @@
+<!doctype html>
+<html data-offline="3922efc040c5" lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wHKgbe2Rf5/Jk6rbIoWsAR0WEAnDVvqaS6LLE/lTvK8='; worker-src 'self'; style-src 'sha256-BWTKt7o0inEE8DqD9BRZ1sqbQUj+9sr6u00mI+N7dOQ='; img-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffe2b0">
+<title>התזמורת המבולגנת: משחק הקשבה וזיכרון לגיל 3–5</title>
+<meta name="description" content="כלי המטבח מנגנים רצף קצר, והילדים מנגנים אותו בחזרה. משחק הקשבה וזיכרון לגיל 3–5, מוקרא כולו בקול, בלי הרשמה ובלי פרסומות.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="התזמורת המבולגנת: הקשבה וזיכרון לגיל 3–5">
+<meta property="og:description" content="הסיר, הצלחת, הבקבוק והגזר מנגנים, והילדים מנגנים אחריהם. הכול בקול, בלי הרשמה ובלי פרסומות.">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="canonical" href="https://orchestra.messylunch.com/">
+<meta property="og:url" content="https://orchestra.messylunch.com/">
+<meta property="og:image" content="https://orchestra.messylunch.com/icon-512.png">
+<style>
+:root {
+  --ink: #27324a; --soft: #5a4a3b; --card: #fffefb;
+  --green: #2a9a42; --green-dark: #1c7432; --orange: #f0661f; --blue: #1668d8; --focus: #1f4fd6;
+  --lift: 0 4px 12px rgba(94, 52, 12, .28);
+  --top: max(10px, env(safe-area-inset-top)); --left: max(10px, env(safe-area-inset-left));
+  --right: max(10px, env(safe-area-inset-right)); --bottom: max(10px, env(safe-area-inset-bottom));
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: #e9b877; color: var(--ink); overflow: hidden;
+  font-family: "Rubik", "Arial Hebrew", "Segoe UI", Arial, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; touch-action: manipulation; }
+button:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
+svg, img { display: block; }
+img { -webkit-user-drag: none; pointer-events: none; object-fit: contain; }
+#scene { position: fixed; inset: 0; background: url(v-0d869742f5/img/bg-wide.webp) center / cover no-repeat; }
+@media (orientation: portrait) { #scene { background-image: url(v-0d869742f5/img/bg-tall.webp); } }
+
+/* Speaker, ear and mute: always in the same corner */
+#tools { position: fixed; direction: ltr; top: var(--top); left: var(--left); z-index: 20; display: flex; align-items: center; gap: 10px; }
+.round { border-radius: 50%; display: grid; place-items: center; }
+.round:active { transform: translateY(3px); }
+#again { width: 80px; height: 80px; background: var(--orange); box-shadow: 0 0 0 3px #fff, 0 5px 0 2px #a84512; }
+#ear { width: 80px; height: 80px; background: var(--blue); box-shadow: 0 0 0 3px #fff, 0 5px 0 2px #0d448f; }
+#ear.call { animation: call 1.4s ease-in-out infinite; }
+#mute { width: 60px; height: 60px; background: var(--card); box-shadow: 0 0 0 3px #7a6a58 inset, var(--lift); }
+.round svg { width: 60%; height: 60%; }
+/* Always the crossed speaker, so it never looks like the speaker that speaks. Red: the sound is off. */
+html.muted #mute { background: #c0392b; box-shadow: 0 0 0 3px #fff, var(--lift); color: #fff; }
+html.muted #again { filter: grayscale(.8) opacity(.75); }
+@keyframes call { 50% { transform: scale(1.1); } }
+
+.screen { position: fixed; inset: 0; padding: calc(var(--top) + 90px) var(--right) var(--bottom) var(--left); }
+.big {
+  display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-height: 88px; padding: 10px 34px; border-radius: 44px;
+  font-size: clamp(26px, 6vmin, 42px); font-weight: 800; white-space: nowrap; color: #fff; background: linear-gradient(#2f9e48, #23863a);
+  box-shadow: 0 0 0 4px #fff, 0 8px 0 2px var(--green-dark), 0 12px 16px rgba(60, 30, 0, .35);
+}
+.big svg { width: 1.2em; height: 1.2em; flex: none; }
+.big:active { transform: translateY(4px); box-shadow: 0 0 0 4px #fff, 0 4px 0 2px var(--green-dark); }
+.second { min-height: 76px; font-size: clamp(20px, 4.4vmin, 30px); color: var(--ink); background: linear-gradient(#ffe27a, #ffd043); box-shadow: 0 0 0 4px #fff, 0 6px 0 2px #b8860b, 0 10px 14px rgba(60, 30, 0, .3); }
+.second:active { box-shadow: 0 0 0 4px #fff, 0 3px 0 2px #b8860b; }
+.second img { width: 1.7em; height: 1.9em; }
+
+/* Start */
+#start { display: grid; justify-items: center; grid-template-rows: auto minmax(0, 1fr) auto auto auto; gap: min(2vh, 16px); text-align: center; }
+#start h1 { margin: 0; background: var(--card); border-radius: 30px; padding: min(2vh, 14px) clamp(18px, 5vmin, 44px); box-shadow: var(--lift); font-size: clamp(32px, 8.4vmin, 70px); font-weight: 900; line-height: 1.05; color: #c84f0f; }
+#start h1 span { color: var(--blue); }
+.band { position: relative; width: 100%; height: 100%; min-height: 0; display: grid; grid-template-columns: 1fr 1fr 2.2fr 1fr 1fr; align-items: end; justify-items: center; max-width: 900px; }
+.band img { width: 100%; height: 58%; min-height: 0; object-position: bottom; }
+.band .lead { height: 100%; }
+#start .small { margin: 0; padding: 0 12px; border-radius: 22px; background: var(--card); font-size: 16px; }
+#start .small a { color: var(--soft); display: inline-block; padding: 8px 6px; }
+
+/* Play */
+#play { display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto; justify-items: center; gap: 8px; }
+.stars { position: fixed; top: calc(var(--top) + 12px); right: var(--right); display: flex; gap: 2px; background: var(--card); border-radius: 30px; padding: 7px 8px; box-shadow: var(--lift); }
+.stars img { width: clamp(24px, 7.4vw, 46px); height: clamp(24px, 7.4vw, 46px); filter: grayscale(1) opacity(.28); }
+.stars img.won { filter: none; animation: pop .6s; }
+.leader { width: 100%; height: 100%; min-height: 0; position: relative; }
+.leader > * { position: absolute; inset: 0; width: 100%; height: 100%; object-position: bottom; visibility: hidden; }
+.leader[data-mood="conduct"] .conduct, .leader[data-mood="dance"] .dance, .leader[data-mood="think"] .think { visibility: visible; }
+.leader[data-mood="dance"] .dance { animation: dance .9s ease-in-out infinite; }
+.leader.beat .conduct { animation: beat .5s ease-in-out; }
+@keyframes dance { 25% { transform: rotate(-4deg) translateY(-3%); } 75% { transform: rotate(4deg) translateY(-3%); } }
+@keyframes beat { 40% { transform: rotate(5deg); } }
+.steps { display: flex; gap: 10px; min-height: 30px; padding: 6px 12px; border-radius: 18px; background: var(--card); box-shadow: var(--lift); }
+.steps i { width: 18px; height: 18px; border-radius: 50%; background: #dccbb3; transition: background .2s; }
+.steps i.on { background: var(--green); }
+.free .steps, .free .stars { visibility: hidden; }
+#band { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.tool {
+  --size: min(43vw, 21.5vh, 250px); width: var(--size); height: var(--size); padding: 5%; border-radius: 30%; position: relative;
+  background: radial-gradient(closest-side, #fff 30%, var(--pale)); box-shadow: 0 0 0 6px var(--tone) inset, 0 5px 0 var(--tone), 0 9px 14px rgba(60, 30, 0, .3);
+  transition: transform .14s, filter .14s, box-shadow .14s;
+}
+.tool img { width: 100%; height: 100%; transition: transform .14s; }
+.tool[data-id="pot"] { --tone: #8a3fd1; --pale: #e9d6fb; }
+.tool[data-id="plate"] { --tone: #e0ac00; --pale: #fff1b3; }
+.tool[data-id="bottle"] { --tone: #1f8fe0; --pale: #cfeaff; }
+.tool[data-id="carrot"] { --tone: #ee6a12; --pale: #ffdcc0; }
+#play[data-mode="playing"] .tool:not(.lit), #play[data-mode="saying"] .tool:not(.lit) { filter: brightness(.86) saturate(.8); cursor: default; }
+.tool.lit { transform: scale(1.09); z-index: 2; box-shadow: 0 0 0 9px var(--tone) inset, 0 0 0 6px #fff, 0 0 30px 14px #fff6b8; }
+.tool.lit[data-id="pot"] img { transform: translateY(-6%) rotate(-5deg); }
+.tool.lit[data-id="plate"] img { transform: rotate(12deg); }
+.tool.lit[data-id="bottle"] img { transform: rotate(-10deg); }
+.tool.lit[data-id="carrot"] img { transform: translateY(-9%) scale(1.05); }
+.tool.hint { box-shadow: 0 0 0 7px var(--tone) inset, 0 0 0 6px #fff, 0 0 18px 10px #fff6b8; animation: hint 1.5s ease-in-out infinite; }
+.tool.hint.strong { animation-name: strong; z-index: 2; }
+.tool.enter { animation: pop .8s; }
+@keyframes hint { 50% { filter: brightness(1.13); } }
+@keyframes strong { 50% { transform: scale(1.12); filter: brightness(1.13); } }
+@keyframes pop { from { transform: scale(0); } 70% { transform: scale(1.15); } }
+.foot { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 30px; }
+.caption { margin: 0; padding: 4px 14px; border-radius: 16px; background: var(--card); font-size: clamp(14px, 2.6vmin, 20px); line-height: 1.35; color: var(--soft); text-align: center; }
+.caption:empty { visibility: hidden; }
+#leave { display: none; min-height: 64px; padding: 4px 22px; }
+.free #leave { display: inline-flex; }
+
+@media (orientation: landscape) {
+  #start { grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-columns: auto auto; justify-content: center; column-gap: 24px; padding-top: calc(var(--top) + 4px); }
+  #start h1, #start .band, #start .small { grid-column: 1 / 3; }
+  #start .band { width: min(92vw, 900px); }
+  #play { grid-template-columns: minmax(0, 21vw) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "leader steps" "leader band" "leader foot"; gap: 8px 14px; }
+  .leader { grid-area: leader; } .steps { grid-area: steps; } #band { grid-area: band; align-self: center; flex-wrap: nowrap; } .foot { grid-area: foot; }
+  .tool { --size: min(17.4vw, 50vh, 300px); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .screen { padding-top: calc(var(--top) + 74px); }
+  #again, #ear { width: 66px; height: 66px; }
+  #start h1 { font-size: 30px; padding: 6px 22px; }
+  .big, .second { min-height: 64px; padding-block: 4px; }
+  #start { gap: 8px 20px; }
+}
+@media (max-width: 380px) { #again, #ear { width: 68px; height: 68px; } #mute { width: 56px; height: 56px; } #tools { gap: 7px; } }
+@media (orientation: portrait) and (max-height: 620px) { .screen { padding-top: calc(var(--top) + 78px); } .big { min-height: 70px; } .second { min-height: 62px; } }
+
+/* End of a level */
+#done { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; justify-items: center; gap: 12px; }
+.won-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.won-row img { width: clamp(44px, 12vmin, 84px); height: clamp(44px, 12vmin, 84px); animation: pop .6s backwards; }
+#stage { position: relative; display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; justify-items: center; width: 100%; max-width: 760px; height: 100%; min-height: 0; }
+#stage img { width: 100%; height: 100%; min-height: 0; }
+#stage .dance { animation: dance .9s ease-in-out infinite; }
+#stage .sticker { height: 82%; animation: pop .8s .4s backwards; filter: drop-shadow(0 5px 8px rgba(60, 30, 0, .4)); }
+#all { display: flex; justify-content: center; gap: 10px; height: 13vh; }
+#all img { height: 100%; width: 18vw; max-width: 130px; }
+.choice { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 18px 20px; min-height: 84px; padding-bottom: 12px; }
+@media (orientation: landscape) { #done { padding-top: var(--top); } }
+@media (orientation: landscape) and (max-height: 500px) { #all { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body data-audio="v-0d869742f5/audio/">
+<svg width="0" height="0" class="sr" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-speaker" viewBox="0 0 48 48"><path d="M5 18 H12 L22 9 V39 L12 30 H5 Z" fill="currentColor"/><path d="M28 17 C 32 21, 32 27, 28 31 M33 11 C 42 18, 42 30, 33 37" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+    <symbol id="i-off" viewBox="0 0 48 48"><path d="M5 18 H12 L22 9 V39 L12 30 H5 Z" fill="currentColor"/><path d="M29 17 L43 31 M43 17 L29 31" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></symbol>
+    <symbol id="i-ear" viewBox="0 0 48 48"><path d="M12 20 C 11 9, 19 4, 26 4 C 35 4, 41 11, 40 20 C 39 28, 32 29, 31 36 C 30 42, 25 45, 20 44 C 16 43, 14 40, 14 36" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M19 21 C 19 14, 23 11, 27 12 C 33 13, 34 20, 30 23 C 26 26, 26 29, 24 32" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 48 48"><path d="M13 7 C 11 6, 10 7, 10 9 V39 C 10 41, 11 42, 13 41 L39 26 C 41 25, 41 23, 39 22 Z" fill="currentColor"/></symbol>
+    <symbol id="i-again" viewBox="0 0 48 48"><path d="M39 25 A 16 16 0 1 1 33 12" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M29 3 L43 11 L30 20 Z" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<div id="scene" aria-hidden="true"></div>
+<div id="tools">
+  <button id="again" class="round" type="button" aria-label="לשמוע שוב את המשפט האחרון"><svg viewBox="0 0 48 48" color="#fff" aria-hidden="true"><use href="#i-speaker"/></svg></button>
+  <button id="ear" class="round" type="button" aria-label="לשמוע שוב את המנגינה" hidden><svg viewBox="0 0 48 48" color="#fff" aria-hidden="true"><use href="#i-ear"/></svg></button>
+  <button id="mute" class="round" type="button" aria-label="השתקה" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-off"/></svg></button>
+</div>
+
+<main>
+  <section id="start" class="screen">
+    <h1>התזמורת <span>המבולגנת</span></h1>
+    <div class="band" aria-hidden="true">
+      <img src="v-0d869742f5/img/pot.webp" alt=""><img src="v-0d869742f5/img/plate.webp" alt=""><img class="lead" src="v-0d869742f5/img/conduct.webp" alt=""><img src="v-0d869742f5/img/bottle.webp" alt=""><img src="v-0d869742f5/img/carrot.webp" alt="">
+    </div>
+    <button id="go" class="big" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-play"/></svg>מתחילים</button>
+    <button id="goFree" class="big second" type="button"><img src="v-0d869742f5/img/sticker.webp" alt="">נגינה חופשית</button>
+    <p class="small"><a href="privacy.html">להורים: פרטיות</a></p>
+    <noscript>המשחק צריך JavaScript כדי לעבוד.</noscript>
+  </section>
+
+  <section id="play" class="screen" hidden aria-label="התזמורת">
+    <div class="stars" id="stars" aria-hidden="true"></div>
+    <div class="leader" id="leader" data-mood="conduct" aria-hidden="true">
+      <img class="conduct" src="v-0d869742f5/img/conduct.webp" alt="">
+      <img class="dance" src="v-0d869742f5/img/dance.webp" alt="">
+      <svg class="think" viewBox="0 0 527 720" preserveAspectRatio="xMidYMax meet"><image href="v-0d869742f5/img/think.webp" width="527" height="720"/><image id="cloud" x="265" y="40" width="190" height="165"/></svg>
+    </div>
+    <div class="steps" id="steps" aria-hidden="true"></div>
+    <div id="band"></div>
+    <div class="foot">
+      <p class="caption" id="caption" aria-live="polite"></p>
+      <button id="leave" class="big second" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-again"/></svg>עוד פעם</button>
+    </div>
+  </section>
+
+  <section id="done" class="screen" hidden aria-label="סוף השלב">
+    <div class="won-row" aria-hidden="true"><img src="v-0d869742f5/img/star.webp" alt=""><img src="v-0d869742f5/img/star.webp" alt=""><img src="v-0d869742f5/img/star.webp" alt=""></div>
+    <div id="stage" aria-hidden="true"><img class="dance" src="v-0d869742f5/img/dance.webp" alt=""><img class="sticker" src="v-0d869742f5/img/sticker.webp" alt=""></div>
+    <div id="all" aria-hidden="true"><img data-of="pot" src="v-0d869742f5/img/pot.webp" alt=""><img data-of="plate" src="v-0d869742f5/img/plate.webp" alt=""><img data-of="bottle" src="v-0d869742f5/img/bottle.webp" alt=""><img data-of="carrot" src="v-0d869742f5/img/carrot.webp" alt=""></div>
+    <div class="choice" id="choice">
+      <button id="more" class="big" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-again"/></svg>עוד פעם</button>
+      <button id="toFree" class="big second" type="button"><img src="v-0d869742f5/img/sticker.webp" alt="">נגינה חופשית</button>
+    </div>
+  </section>
+</main>
+
+<script type="application/json" id="clips">
+{
+  "start": "שלום! בואו ננגן ביחד.",
+  "listen": "הקשיבו טוב. התזמורת מנגנת.",
+  "your-turn": "עכשיו תורכם. הקישו על הכלים באותו סדר.",
+  "free-play": "עכשיו אפשר לנגן חופשי. הקישו על כל כלי שבא לכם.",
+  "praise-1": "כל הכבוד! ניגנתם בדיוק כמו התזמורת.",
+  "praise-2": "יופי! שמעתם וזכרתם הכול.",
+  "praise-3": "נהדר! התזמורת שמחה.",
+  "gentle-again": "כמעט. בואו נקשיב שוב ביחד.",
+  "level-done": "סיימתם את השלב! קיבלתם מדבקה.",
+  "game-done": "כל הכבוד! ניגנתם עם כל התזמורת.",
+  "next-level-1": "עכשיו רצף קצת יותר ארוך. אתם יכולים!",
+  "next-level-2": "מצטרף כלי חדש לתזמורת!",
+  "next-level-3": "התזמורת מנגנת קצת יותר מהר.",
+  "name-pot": "סיר!",
+  "name-plate": "צלחת!",
+  "name-bottle": "בקבוק!",
+  "name-carrot": "גזר!",
+  "hint-pot": "נסו את הסיר.",
+  "hint-plate": "נסו את הצלחת.",
+  "hint-bottle": "נסו את הבקבוק.",
+  "hint-carrot": "נסו את הגזר.",
+  "button-start": "מתחילים",
+  "button-again": "עוד פעם",
+  "button-listen": "להקשיב שוב",
+  "button-mute": "בלי קול",
+  "button-sound": "עם קול",
+  "button-free": "נגינה חופשית"
+}
+</script>
+<script>
+(() => {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const html = document.documentElement;
+  const CLIPS = JSON.parse($('#clips').textContent);
+  const AUDIO = document.body.dataset.audio;
+
+  // ---------- Data: every number of the game is here ----------
+  // noteMs: time from one note to the next while the orchestra plays.
+  // intro: what is said when moving up to this level.
+  const LEVELS = [
+    { instruments: 3, sequenceLength: 2, rounds: 3, noteMs: 750 },
+    { instruments: 3, sequenceLength: 3, rounds: 3, noteMs: 750, intro: 'next-level-1' },
+    { instruments: 4, sequenceLength: 4, rounds: 3, noteMs: 700, intro: 'next-level-2' },
+    { instruments: 4, sequenceLength: 5, rounds: 3, noteMs: 620, intro: 'next-level-3' },
+    { instruments: 4, sequenceLength: 6, rounds: 3, noteMs: 560, intro: 'next-level-1' },
+  ];
+  const INSTRUMENTS = [['pot', 'סיר'], ['plate', 'צלחת'], ['bottle', 'בקבוק'], ['carrot', 'גזר']]; // in the order they join
+  const IDS = INSTRUMENTS.map(([id]) => id);
+  const MOST = 2;        // the same instrument, at most, in one sequence
+  const SLOWER = 1.4;    // the sequence after a mistake
+  const HARD = 2;        // mistakes in one sequence that make the next one a note shorter (never said)
+  const EASIEST = 2;     // never shorter than this, and at most this many notes shorter
+  const IDLE = 12000;    // no tap for this long: the last sentence again, twice at most
+  const WAIT_FREE = 9000; // the last screen moves on to free play by itself
+  const PRAISE = ['praise-1', 'praise-2', 'praise-3'];
+  // Recorded notes instead of the made ones: put the file in audio/notes/ and name it here, e.g. { pot: 'notes/pot.mp3' }
+  const RECORDED = {};
+  const KEY = 'messy-orchestra';
+
+  // ---------- Saved on this device only: the level, and whether the sound is off ----------
+  const fresh = { v: 1, level: 0, muted: false };
+  let state = { ...fresh };
+  if (location.hash === '#erase') { // the link on the privacy page
+    if (confirm('למחוק את השלב שנשמר ולהתחיל מההתחלה? אי אפשר לבטל.')) try { localStorage.removeItem(KEY); } catch { /* blocked: nothing was kept */ }
+    history.replaceState(null, '', location.pathname);
+  }
+  try {
+    const kept = JSON.parse(localStorage.getItem(KEY) || '{}');
+    state = { v: 1, level: Number.isInteger(kept.level) && LEVELS[kept.level] ? kept.level : 0, muted: kept.muted === true };
+  } catch { /* private mode or a broken save: start fresh */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* full or blocked */ } };
+
+  let hurry = 1; // tests only: everything this many times faster
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms / hurry));
+
+  // ---------- The instruments' sounds, made here ----------
+  // Always the same sound for the same instrument. Soft start, no sudden loudness, under a second.
+  // The pot has higher tones over the low one: a phone's speaker cannot play the low one alone.
+  function tone(c, to, t, { type = 'sine', from, till = from, slide = 0.1, peak, attack = 0.008, length }) {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(from, t);
+    if (till !== from) o.frequency.exponentialRampToValueAtTime(till, t + slide);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    o.connect(g).connect(to);
+    o.start(t); o.stop(t + length + 0.02);
+    return o;
+  }
+  const NOTES = {
+    pot(c, to, t) {
+      tone(c, to, t, { from: 240, till: 147, slide: 0.12, peak: 0.5, length: 0.5 });
+      tone(c, to, t, { type: 'triangle', from: 470, till: 294, slide: 0.1, peak: 0.24, length: 0.3 });
+      tone(c, to, t, { type: 'triangle', from: 880, till: 587, slide: 0.05, peak: 0.12, length: 0.09 });
+    },
+    plate(c, to, t) {
+      tone(c, to, t, { from: 1175, peak: 0.3, length: 0.85 });
+      tone(c, to, t, { from: 2350, peak: 0.09, length: 0.5 });
+      tone(c, to, t, { from: 3240, peak: 0.05, length: 0.25 });
+    },
+    bottle(c, to, t) {
+      tone(c, to, t, { from: 392, till: 784, slide: 0.2, peak: 0.42, attack: 0.02, length: 0.42 });
+      tone(c, to, t + 0.17, { from: 587, till: 988, slide: 0.16, peak: 0.26, attack: 0.02, length: 0.36 });
+    },
+    carrot(c, to, t) {
+      const f = c.createBiquadFilter();
+      f.type = 'lowpass'; f.frequency.value = 1900; f.Q.value = 2;
+      f.connect(to);
+      tone(c, f, t, { type: 'sawtooth', from: 494, peak: 0.36, attack: 0.02, length: 0.17 });
+      const o = tone(c, f, t + 0.16, { type: 'sawtooth', from: 440, till: 659, slide: 0.12, peak: 0.42, attack: 0.03, length: 0.5 });
+      const v = c.createOscillator(), depth = c.createGain(); // the funny wobble
+      v.frequency.value = 9; depth.gain.value = 16;
+      v.connect(depth).connect(o.frequency);
+      v.start(t + 0.28); v.stop(t + 0.68);
+    },
+  };
+
+  // ---------- Sound: one way out for voice and notes, and a second one only for names of buttons ----------
+  const sound = (() => {
+    let ctx = null, main = null, band = null, names = null, turn = 0, source = null, naming = null;
+    const cache = new Map();
+    function unlock() {
+      if (ctx) return void (ctx.state !== 'running' && ctx.resume().catch(() => {}));
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      ctx = new C();
+      main = ctx.createGain();
+      main.gain.value = state.muted ? 0 : 1;
+      main.connect(ctx.destination);
+      band = ctx.createDynamicsCompressor(); // all together never gets louder than a little
+      band.threshold.value = -14; band.ratio.value = 6;
+      band.connect(main);
+      names = ctx.createGain();
+      names.connect(ctx.destination);
+      const s = ctx.createBufferSource(); // iOS: one silent sound inside the tap opens the speaker
+      s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(main); s.start();
+      for (const id of Object.keys(CLIPS)) load(`he/${id}.mp3`);
+      for (const f of Object.values(RECORDED)) load(f);
+    }
+    function load(file) {
+      if (!ctx) return Promise.resolve(null);
+      if (!cache.has(file)) {
+        const p = fetch(AUDIO + file)
+          .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+          .then((data) => new Promise((ok, no) => ctx.decodeAudioData(data, ok, no)));
+        p.catch(() => cache.delete(file)); // missing or offline: try again next time
+        cache.set(file, p);
+      }
+      return cache.get(file).catch(() => null);
+    }
+    function play(buffer, to) {
+      const s = ctx.createBufferSource();
+      s.buffer = buffer;
+      s.playbackRate.value = hurry;
+      s.connect(to);
+      const over = new Promise((done) => {
+        s.onended = done;
+        setTimeout(done, (buffer.duration * 1000) / hurry + 600); // never wait forever for an end that does not come
+      });
+      s.start();
+      return { s, over };
+    }
+    const end = (s) => { try { s?.stop(); } catch { /* already ended */ } };
+    function stop() {
+      turn++;
+      end(source); source = null;
+      if (window.speechSynthesis) speechSynthesis.cancel();
+    }
+    const awake = async () => {
+      if (ctx && ctx.state !== 'running') await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 300))]);
+      return !!ctx && ctx.state === 'running';
+    };
+    // Emergency only, when a file is missing: a Hebrew voice that is on the device itself.
+    function spare(text) {
+      const v = window.speechSynthesis && !state.muted && speechSynthesis.getVoices().find((x) => /^he/i.test(x.lang) && x.localService);
+      if (!v) return sleep(Math.max(600, text.length * 70)); // words on the screen, same pace
+      return new Promise((done) => {
+        const u = new SpeechSynthesisUtterance(text);
+        u.voice = v; u.lang = v.lang; u.rate = 0.9;
+        u.onend = u.onerror = done;
+        speechSynthesis.speak(u);
+        setTimeout(done, 1500 + text.length * 120);
+      });
+    }
+    // Says one sentence; a new one always cuts the one before. While muted it runs silently, at the same pace.
+    async function say(id) {
+      stop();
+      const me = turn;
+      html.dataset.saying = id; // for the tests
+      const on = await awake();
+      const buffer = on ? await load(`he/${id}.mp3`) : null;
+      if (me !== turn) return;
+      if (buffer) {
+        const p = play(buffer, main);
+        source = p.s;
+        await p.over;
+      } else {
+        if (on) html.dataset.missing = `${html.dataset.missing || ''} ${id}`.trim();
+        await spare(CLIPS[id]);
+      }
+    }
+    // The name of a button. Only "no sound" itself is heard while the sound is off.
+    async function name(id, always = false) {
+      end(naming);
+      if ((state.muted && !always) || !(await awake())) return;
+      const buffer = await load(`he/${id}.mp3`);
+      if (!buffer || (state.muted && !always)) return;
+      const p = play(buffer, names);
+      naming = p.s;
+      await p.over;
+    }
+    async function note(id) {
+      if (!ctx) return;
+      const file = RECORDED[id] && await load(RECORDED[id]);
+      if (file) play(file, band); else NOTES[id](ctx, band, ctx.currentTime + 0.005);
+    }
+    function level(v) {
+      if (!ctx) return;
+      main.gain.cancelScheduledValues(ctx.currentTime);
+      main.gain.setTargetAtTime(v, ctx.currentTime, 0.02);
+      if (!v) { end(naming); if (window.speechSynthesis) speechSynthesis.cancel(); }
+    }
+    const rest = (on) => { if (ctx) (on ? ctx.suspend() : ctx.resume()).catch(() => {}); };
+    return { unlock, say, stop, name, note, level, rest };
+  })();
+
+  // ---------- Sequences ----------
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
+  function makeSequence(instruments, length, before = []) {
+    for (;;) {
+      const seq = [];
+      while (seq.length < length) seq.push(pick(IDS.slice(0, instruments).filter((id) => seq.filter((x) => x === id).length < MOST)));
+      if (seq.join() !== before.join()) return seq;
+    }
+  }
+
+  // ---------- The game ----------
+  // One mode at a time: start, saying, playing (taps are blocked), turn (the child plays), party, done, free.
+  let mode = 'start', run = 0;
+  let telling = false, repeat = false, last = 'start';
+  let round = 0, seq = [], at = 0, over = -1, stepMisses = 0, roundMisses = 0, ease = 0, praise = 0, idle = 0, named = new Set(), touch = 0;
+  const tools = {};
+  for (const [id, name] of INSTRUMENTS) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tool'; b.dataset.id = id; b.setAttribute('aria-label', name);
+    const i = new Image(); i.src = $(`#all [data-of="${id}"]`).getAttribute('src'); i.alt = '';
+    b.append(i);
+    $('#band').append(b);
+    tools[id] = b;
+    // At the touch itself, not when the finger leaves: music has to answer at once.
+    b.addEventListener('pointerdown', (e) => { if (e.isPrimary && e.button === 0) tap(id); });
+    b.addEventListener('click', (e) => { if (e.detail === 0) tap(id); }); // keyboard and screen readers
+  }
+  for (let i = 0; i < 3; i++) { const s = new Image(); s.src = $('.won-row img').getAttribute('src'); s.alt = ''; $('#stars').append(s); }
+
+  function set(m) {
+    mode = m;
+    $('#play').dataset.mode = m;
+    $('#ear').hidden = m !== 'turn';
+    $('#again').hidden = false;
+  }
+  const mood = (m) => { $('#leader').dataset.mood = m; };
+  const show = (id) => { for (const s of ['start', 'play', 'done']) $(`#${s}`).hidden = s !== id; };
+  const caption = (id) => { $('#caption').textContent = CLIPS[id]; };
+  // Everything that takes time belongs to one run. A new run ends the one before.
+  function begin(m) {
+    run++;
+    telling = repeat = false;
+    clearTimeout(idle);
+    sound.stop();
+    unhint();
+    set(m);
+    return run;
+  }
+  const alive = (me) => me === run;
+  // Says a sentence and waits for it. The speaker button makes it start again.
+  async function tell(id, me) {
+    last = id;
+    telling = true;
+    do { repeat = false; caption(id); await sound.say(id); } while (repeat && alive(me));
+    if (alive(me)) telling = false;
+    return alive(me);
+  }
+  function light(id, ms) {
+    const b = tools[id];
+    b.classList.remove('lit');
+    clearTimeout(b.timer);
+    void b.offsetWidth;
+    b.classList.add('lit');
+    b.timer = setTimeout(() => b.classList.remove('lit'), ms / hurry);
+  }
+  async function hit(id, ms) {
+    light(id, ms * 0.72);
+    sound.note(id);
+    await sleep(ms);
+  }
+  // The orchestra plays. The speaker button stops it, says the sentence, and it plays from the beginning.
+  async function playSequence(me, slower = 1) {
+    const ms = LEVELS[state.level].noteMs * slower;
+    for (;;) {
+      set('playing'); mood('conduct');
+      repeat = false;
+      await sleep(300);
+      for (const id of seq) {
+        if (!alive(me) || repeat) break;
+        $('#leader').classList.remove('beat'); void $('#leader').offsetWidth; $('#leader').classList.add('beat');
+        await hit(id, ms);
+      }
+      if (!alive(me)) return false;
+      if (!repeat) return true;
+      set('saying');
+      if (!(await tell(last, me))) return false;
+    }
+  }
+  function drawSteps() {
+    $('#steps').replaceChildren(...seq.map((_, i) => { const d = document.createElement('i'); if (i < at) d.className = 'on'; return d; }));
+  }
+  function drawBand(count) {
+    INSTRUMENTS.forEach(([id], i) => { tools[id].hidden = i >= count; });
+  }
+  function drawStars() {
+    [...$('#stars').children].forEach((s, i) => s.classList.toggle('won', i < round));
+  }
+  function unhint() {
+    for (const b of Object.values(tools)) b.classList.remove('hint', 'strong');
+    $('#ear').classList.remove('call');
+  }
+  function hint() {
+    unhint();
+    const id = seq[at], strong = stepMisses >= 2;
+    tools[id].classList.add('hint');
+    tools[id].classList.toggle('strong', strong);
+    if (strong) $('#cloud').setAttribute('href', tools[id].querySelector('img').getAttribute('src')); else $('#cloud').removeAttribute('href');
+    mood('think');
+    return strong ? `hint-${id}` : null;
+  }
+  // The child's turn. Says "say" without waiting: a tap may cut it.
+  function openTurn(say, remember = say) {
+    set('turn');
+    last = remember;
+    if (say) { caption(say); sound.say(say); } else caption(remember);
+    let times = 0;
+    const nudge = () => { clearTimeout(idle); idle = setTimeout(() => { if (mode !== 'turn' || times++ >= 2) return; $('#ear').classList.add('call'); caption(last); sound.say(last); nudge(); }, IDLE / hurry); };
+    nudge();
+  }
+
+  async function playRound() {
+    const me = begin('saying'), level = LEVELS[state.level];
+    show('play'); mood('conduct');
+    $('#play').classList.remove('free');
+    seq = makeSequence(level.instruments, Math.max(EASIEST, level.sequenceLength - ease), seq);
+    at = 0; over = -1; stepMisses = roundMisses = 0;
+    drawBand(level.instruments); drawStars(); drawSteps();
+    if (!(await tell('listen', me)) || !(await playSequence(me))) return;
+    openTurn('your-turn');
+  }
+
+  // After hearing the whole sequence again, a child may go on from the same place, or play from the beginning. Both are right.
+  // "at" is the place we keep; "over" follows a possible new beginning (-1: none).
+  function step(id) {
+    const from = over;
+    over = from >= 0 && seq[from] === id ? from + 1 : -1;
+    if (seq[at] === id) { at++; return true; }
+    if (over > 0) { at = over; over = -1; return true; }
+    return false;
+  }
+  function tap(id) {
+    if (tools[id].hidden || $('#play').hidden) return;
+    if (mode === 'free') return void freeTap(id);
+    if (mode !== 'turn') return;
+    clearTimeout(idle);
+    sound.stop();
+    unhint();
+    light(id, 420);
+    sound.note(id);
+    if (!step(id)) return void mistake();
+    stepMisses = 0;
+    drawSteps(); mood('conduct');
+    if (at === seq.length) win(); else openTurn(null, 'your-turn');
+  }
+  async function mistake() {
+    const me = begin('saying');
+    stepMisses++; roundMisses++;
+    mood('think'); $('#cloud').removeAttribute('href');
+    await sleep(750); // let the note ring: the child's note is never cut or scolded
+    if (!alive(me) || !(await tell('gentle-again', me)) || !(await playSequence(me, SLOWER))) return;
+    back();
+  }
+  // Back to the child, at the same place.
+  function back() {
+    over = at > 0 ? 0 : -1;
+    const say = stepMisses ? hint() : null;
+    openTurn(say, say || 'your-turn');
+  }
+  async function hearAgain() {
+    if (mode !== 'turn') return;
+    const me = begin('saying');
+    await sound.name('button-listen');
+    if (!alive(me)) return;
+    last = 'listen';
+    if (await playSequence(me)) back();
+  }
+  // Everybody together: a short tune, the same every time.
+  const TUNE = [['pot'], ['bottle'], ['plate'], ['pot', 'carrot'], ['pot', 'plate', 'bottle', 'carrot']];
+  async function together(me, count) {
+    for (const beat of TUNE) {
+      if (!alive(me)) return;
+      for (const id of beat) if (IDS.indexOf(id) < count) { light(id, 230); sound.note(id); }
+      await sleep(280);
+    }
+    await sleep(450);
+  }
+  async function win() {
+    const me = begin('party');
+    ease = roundMisses >= HARD ? Math.min(ease + 1, EASIEST) : roundMisses === 0 ? Math.max(ease - 1, 0) : ease;
+    last = PRAISE[praise++ % PRAISE.length];
+    await sleep(480);
+    if (!alive(me)) return;
+    mood('dance');
+    round++;
+    drawStars();
+    await together(me, LEVELS[state.level].instruments);
+    if (!alive(me) || !(await tell(last, me))) return;
+    await sleep(350);
+    if (!alive(me)) return;
+    if (round < LEVELS[state.level].rounds) playRound(); else finish();
+  }
+  async function finish() {
+    const me = begin('done'), wasLast = state.level === LEVELS.length - 1;
+    round = 0; seq = [];
+    state.level = wasLast ? 0 : state.level + 1;
+    save();
+    show('done');
+    $('#choice').hidden = !wasLast;
+    if (!(await tell('level-done', me))) return;
+    if (!wasLast) {
+      await sleep(700);
+      if (alive(me)) climb();
+      return;
+    }
+    if (!(await tell('game-done', me))) return;
+    await sleep(WAIT_FREE);
+    if (alive(me)) free();
+  }
+  async function climb() {
+    const me = begin('saying'), level = LEVELS[state.level], newOne = level.instruments > LEVELS[state.level - 1].instruments && IDS[level.instruments - 1];
+    show('play'); mood('conduct');
+    $('#play').classList.remove('free');
+    drawBand(level.instruments); drawStars(); $('#steps').replaceChildren();
+    if (newOne) { tools[newOne].classList.add('enter'); setTimeout(() => tools[newOne].classList.remove('enter'), 900); }
+    if (!(await tell(level.intro, me))) return;
+    if (newOne) {
+      await hit(newOne, 900);
+      if (!alive(me)) return;
+      caption(`name-${newOne}`);
+      await sound.say(`name-${newOne}`);
+      if (!alive(me)) return;
+    }
+    playRound();
+  }
+
+  // ---------- Free play ----------
+  function free() {
+    begin('free');
+    show('play'); mood('dance');
+    $('#play').classList.add('free');
+    drawBand(IDS.length); drawStars();
+    named = new Set();
+    last = 'free-play';
+    caption(last); sound.say(last);
+  }
+  // The first time an instrument is played, its name follows its note. After that: only music.
+  async function freeTap(id) {
+    sound.stop();
+    light(id, 420);
+    sound.note(id);
+    const mine = ++touch, me = run;
+    if (named.has(id)) return;
+    await sleep(750);
+    if (mine !== touch || !alive(me)) return;
+    named.add(id);
+    caption(`name-${id}`);
+    sound.say(`name-${id}`);
+  }
+
+  // ---------- Buttons ----------
+  document.addEventListener('click', () => sound.unlock(), true);
+  const press = (id, name, then) => $(id).addEventListener('click', async () => {
+    const me = begin('saying');
+    await sound.name(name);
+    if (alive(me)) then();
+  });
+  press('#go', 'button-start', async () => {
+    const me = run;
+    show('play'); mood('conduct'); round = 0; seq = [];
+    drawBand(LEVELS[state.level].instruments); drawStars(); drawSteps();
+    if (await tell('start', me)) playRound();
+  });
+  for (const id of ['#more', '#leave']) press(id, 'button-again', () => { round = 0; seq = []; playRound(); });
+  for (const id of ['#goFree', '#toFree']) press(id, 'button-free', free);
+  $('#ear').addEventListener('click', hearAgain);
+  // The last sentence again, without changing anything else.
+  function sayLast() {
+    if (telling) { repeat = true; sound.stop(); } else if (mode === 'playing') repeat = true;
+    else if (mode !== 'saying' && mode !== 'party') { caption(last); sound.say(last); }
+  }
+  $('#again').addEventListener('click', sayLast);
+  function drawMute() {
+    html.classList.toggle('muted', state.muted);
+    $('#mute').setAttribute('aria-pressed', String(state.muted));
+  }
+  $('#mute').addEventListener('click', async () => {
+    state.muted = !state.muted;
+    save(); drawMute();
+    if (state.muted) { sound.level(0); sound.name('button-mute', true); return; }
+    await sound.name('button-sound');
+    if (state.muted) return;
+    sound.level(1);
+    if (mode !== 'start') sayLast();
+  });
+  drawMute();
+  // The screen was off, or another app was in front: whatever was missed is said or played again.
+  document.addEventListener('visibilitychange', () => {
+    sound.rest(document.hidden);
+    if (!document.hidden && (telling || mode === 'playing')) sayLast();
+  });
+  document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // ---------- Offline (built site only) ----------
+  const mine = html.dataset.offline;
+  if (mine && navigator.serviceWorker) {
+    const sw = navigator.serviceWorker;
+    const compare = (worker) => {
+      if (!worker) return;
+      const { port1, port2 } = new MessageChannel();
+      port1.onmessage = ({ data }) => {
+        let moved = 0;
+        try { moved = Number(sessionStorage.getItem('moved') || 0); } catch { /* ignore */ }
+        if (data !== mine && mode === 'start' && Date.now() - moved > 60000) {
+          try { sessionStorage.setItem('moved', String(Date.now())); } catch { /* ignore */ }
+          location.reload();
+        }
+      };
+      worker.postMessage('version', [port2]);
+    };
+    sw.addEventListener('controllerchange', () => compare(sw.controller));
+    sw.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+      compare(reg.active);
+      document.addEventListener('visibilitychange', () => !document.hidden && reg.update().catch(() => {}));
+    }).catch(() => { /* storage blocked: still works online */ });
+  }
+
+  // For the tests only: a view of the game, its sequence maker and its sounds.
+  window.orchestraTest = {
+    LEVELS, CLIPS, IDS, NOTES, makeSequence, faster: (n) => { hurry = n; },
+    state: () => ({ ...state, mode, round, seq: [...seq], at, stepMisses, ease, last, telling }),
+  };
+})();
+</script>
+</body>
+</html>
