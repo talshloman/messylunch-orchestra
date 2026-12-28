@@ -1,8 +1,8 @@
 <!doctype html>
-<html data-offline="3922efc040c5" lang="he" dir="rtl">
+<html data-offline="3912e35a78db" lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wHKgbe2Rf5/Jk6rbIoWsAR0WEAnDVvqaS6LLE/lTvK8='; worker-src 'self'; style-src 'sha256-BWTKt7o0inEE8DqD9BRZ1sqbQUj+9sr6u00mI+N7dOQ='; img-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/MD1GWh7FUvWP67Q7KZF3MrhWDAAqUtysTXxwcSTHQk='; worker-src 'self'; style-src 'sha256-BWTKt7o0inEE8DqD9BRZ1sqbQUj+9sr6u00mI+N7dOQ='; img-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -463,6 +463,7 @@ html.muted #again { filter: grayscale(.8) opacity(.75); }
   let mode = 'start', run = 0;
   let telling = false, repeat = false, last = 'start';
   let round = 0, seq = [], at = 0, over = -1, stepMisses = 0, roundMisses = 0, ease = 0, praise = 0, idle = 0, named = new Set(), touch = 0;
+  let pressed = -1000; // when an instrument was last touched
   const tools = {};
   for (const [id, name] of INSTRUMENTS) {
     const b = document.createElement('button');
@@ -472,7 +473,13 @@ html.muted #again { filter: grayscale(.8) opacity(.75); }
     $('#band').append(b);
     tools[id] = b;
     // At the touch itself, not when the finger leaves: music has to answer at once.
-    b.addEventListener('pointerdown', (e) => { if (e.isPrimary && e.button === 0) tap(id); });
+    // A thumb that holds the tablet does not block the other hand. In the child's turn, a whole hand
+    // that lands on several instruments at once counts as one touch.
+    b.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || (!e.isPrimary && mode !== 'free' && e.timeStamp - pressed < 150)) return;
+      pressed = e.timeStamp;
+      tap(id);
+    });
     b.addEventListener('click', (e) => { if (e.detail === 0) tap(id); }); // keyboard and screen readers
   }
   for (let i = 0; i < 3; i++) { const s = new Image(); s.src = $('.won-row img').getAttribute('src'); s.alt = ''; $('#stars').append(s); }
